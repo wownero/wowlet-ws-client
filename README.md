@@ -24,7 +24,18 @@ import asyncio
 from wowlet_ws_client.client import WowletWSClient
 
 
-wowlet = WowletWSClient(host="127.0.0.1", port=42069, debug=True)
+wowlet = WowletWSClient(
+    host="127.0.0.1", port=1234, password="sekrit", debug=True)
+
+
+@wowlet.event("passwordIncorrect")
+async def on_password_incorrect(data):
+    print(data)
+
+
+@wowlet.event("passwordSuccess")
+async def on_password_success(data):
+    print(data)
 
 
 @wowlet.event("walletList")
@@ -63,7 +74,9 @@ async def on_transaction_commited(data):
 
 async def main():
     await wowlet.connect()
-    await asyncio.sleep(2)
+    await asyncio.sleep(3)
+    await wowlet.authenticate()
+    await asyncio.sleep(3)
 
     await wowlet.open_wallet("/home/user/Wownero/wallets/wstest.keys", "test")
 
